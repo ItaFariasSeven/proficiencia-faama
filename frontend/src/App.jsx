@@ -14,12 +14,14 @@ import GeneralReport from './pages/GeneralReport/GeneralReport.jsx'
 import ImportData from './pages/ImportData/ImportData.jsx'
 import { Route, Routes, useLocation } from 'react-router-dom';
 import NavBar from './components/Nav/NavBar.jsx'
+import StudentPage from './pages/StudentPage/StudentPage.jsx'
 
 function App() {
+  const location = useLocation()
   const [count, setCount] = useState(0)
 
-  const location = useLocation();
-  const mostrarNavBar = location.pathname !== '/login';
+  const rotasSemNav = ['/login', '/dadosaluno'];
+  const mostrarNavBar = !rotasSemNav.includes(location.pathname);
 
   return (
     
@@ -38,6 +40,7 @@ function App() {
           <Route path='/75porcento' element={<Porcent75/>}/>
           <Route path='/relatoriogeral' element={<GeneralReport/>}/>
           <Route path='/importardados' element={<ImportData/>}/>
+          <Route path='/dadosaluno' element={<StudentPage/>}/>
         </Routes>
       </div>
     </div>
