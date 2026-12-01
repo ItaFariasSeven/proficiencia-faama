@@ -185,7 +185,7 @@ export default function GeneralVision() {
             <h3 className="text-[var(--text-dark)] text-[20px] text-center font-semibold">Filtro de Período</h3>
 
             <select 
-              className="w-full border border-gray-300 rounded p-2 text-gray-700 outline-none focus:border-blue-500"
+              className="w-full border border-gray-300 rounded p-2 text-gray-700 bg-[var(--text-light)] outline-none focus:border-blue-500"
               value={semestreSelecionado}
               onChange={(e) => setSemestreSelecionado(e.target.value)}
             >

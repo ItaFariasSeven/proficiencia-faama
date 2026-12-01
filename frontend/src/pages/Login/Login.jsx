@@ -4,89 +4,101 @@ import api from "../../services/api"
 import LogoFaama from "../../assets/images/logoFaama.png"
 
 export default function Login() {
+  const navigate = useNavigate()
+
   const [usuario, setUsuario] = useState("")
   const [senha, setSenha] = useState("")
   const [erro, setErro] = useState("")
   const [carregando, setCarregando] = useState(false)
-  const navigate = useNavigate()
+
+  function normalizarRa(ra) {
+    const numeros = (ra || "").replace(/\D/g, "")
+    return numeros.replace(/^0+/, "") || "0"
+  }
 
   async function handleSubmit(event) {
-  event.preventDefault();
+    event.preventDefault();
 
-  setErro("");
-  setCarregando(true);
+    setErro("");
+    setCarregando(true);
 
-  const identificador = usuario.trim();
-  const raNormalizado = identificador.replace(/\D/g, "");
+    const identificador = usuario.trim();
+    const ehAluno = /^\d+$/.test(identificador.replace(/\s/g, ""))
 
-  // Identifica se o acesso é de um aluno ou administrador.
-  const ehAluno = /^\d+$/.test(identificador);
+    try {
+      // ========================================
+      // 1. AUTENTICAÇÃO DO ADMINISTRADOR (CADI)
+      // ========================================
+      if (!ehAluno) {
+        const { data } = await api.post("/api/login/", {
+          username: identificador,
+          password: senha,
+        });
 
-  try {
-    // ========================================
-    // 1. AUTENTICAÇÃO DO ADMINISTRADOR (CADI)
-    // ========================================
-    if (!ehAluno) {
-      const { data } = await api.post("/api/login/", {
-        username: identificador,
-        password: senha,
-      });
+        localStorage.setItem("token", data.token);
+        navigate("/visaogeral");
+        return;
+      }
 
-      localStorage.setItem("token", data.token);
+      // ========================================
+      // 2. IDENTIFICAÇÃO DO ALUNO (RA)
+      // ========================================
+      const { data } = await api.post(
+        "/alunos/auth/identificar/", {ra: identificador, senha_ou_data: senha}
+      );
 
-      navigate("/visaogeral");
-      return;
+      if (data.status === "criar_senha") {
+        navigate("/criar-senha", {
+          state: {
+            aluno: data.aluno,
+            dataNascimento: senha,
+          },
+        })
+        return
+      }
+
+      if (data.status === "logado") {
+        localStorage.setItem("alunoLogado", JSON.stringify(data.aluno))
+        navigate("/dadosaluno")
+        return
+      }
+
+      setErro("Resposta inesperada do servidor.")
+
+      } catch (error) {
+      console.error("Erro no login:", error.response?.data || error)
+
+      const resposta = error.response?.data
+
+      let mensagem = "Erro ao realizar login. Tente novamente."
+
+      if (typeof resposta === "string") {
+        mensagem = resposta
+      } else if (resposta?.erro) {
+        mensagem = resposta.erro
+      } else if (resposta?.detail) {
+        mensagem = resposta.detail
+      } else if (resposta?.non_field_errors) {
+        mensagem = Array.isArray(resposta.non_field_errors)
+          ? resposta.non_field_errors.join(" ")
+          : resposta.non_field_errors
+      } else if (resposta?.username) {
+        mensagem = Array.isArray(resposta.username)
+          ? resposta.username.join(" ")
+          : resposta.username
+      } else if (resposta?.password) {
+        mensagem = Array.isArray(resposta.password)
+          ? resposta.password.join(" ")
+          : resposta.password
+      }
+
+      console.log("Resposta de erro do login:", resposta)
+
+      setErro(mensagem)
+    } finally {
+      setCarregando(false)
     }
-
-    // ========================================
-    // 2. IDENTIFICAÇÃO DO ALUNO (RA)
-    // ========================================
-    const { data: alunos } = await api.get(
-      `/alunos/?search=${encodeURIComponent(identificador)}`
-    );
-
-    const listaAlunos = Array.isArray(alunos)
-      ? alunos
-      : alunos.results || [];
-
-    const alunoEncontrado = listaAlunos.find(
-      (aluno) =>
-        String(aluno.ra || "").replace(/\D/g, "") === raNormalizado
-    );
-
-    if (!alunoEncontrado) {
-      setErro("Aluno não encontrado. Confira seu RA.");
-      return;
-    }
-
-    // Verifica o formato da data de nascimento.
-    const dataRegex = /^\d{2}\/\d{2}\/\d{4}$/;
-
-    if (!dataRegex.test(senha)) {
-      setErro("Informe sua data de nascimento no formato dd/mm/aaaa.");
-      return;
-    }
-
-    // Salva os dados do aluno.
-    localStorage.setItem(
-      "alunoLogado",
-      JSON.stringify(alunoEncontrado)
-    );
-
-    navigate("/dadosaluno");
-
-  } catch (error) {
-    console.error("Erro no login:", error.response?.data || error);
-
-    setErro(
-      error.response?.data?.detail ||
-      "Usuário, senha ou dados inválidos."
-    );
-
-  } finally {
-    setCarregando(false);
   }
-}
 
   return (
     <div className="w-full min-h-screen bg-slate-900 flex flex-col items-center px-4 py-10">
@@ -125,6 +137,9 @@ export default function Login() {
             className="w-full h-14 bg-rose-50 rounded-2xl px-4 text-slate-900 text-xl font-['Gabarito'] outline-none"
             required
           />
+          <p className="text-gray-400 text-xs mt-1">
+            Alunos: no primeiro acesso, use sua data de nascimento.
+          </p>
         </div>
 
         {erro && <p className="text-red-400 text-sm">{erro}</p>}
@@ -135,6 +150,16 @@ export default function Login() {
           className="mt-4 bg-blue-800 text-white text-xl font-['Gabarito'] rounded-xl h-12 hover:bg-blue-700 transition-colors cursor-pointer disabled:opacity-50"
         >
           {carregando ? "Entrando..." : "Login"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            navigate("/recuperar-senha", { state: { ra: usuario } })
+          }
+          className="text-sm text-blue-300 hover:text-blue-100 underline self-center"
+        >
+          Esqueci minha senha
         </button>
       </form>
     </div>

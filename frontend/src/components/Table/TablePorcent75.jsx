@@ -258,32 +258,32 @@ export default function TablePorcent75() {
                 <div className="min-w-[1050px] w-full">
                   
                   {/* Cabeçalho da tabela */}
-                  <div className="flex items-center gap-2 px-3 py-2 bg-slate-50/75 border-b border-slate-200">
-                    <div className="w-8 text-center text-xs font-semibold text-gray-900 uppercase tracking-wide">
+                  <div className="flex items-center gap-2 px-5 py-1 bg-slate-50/75 border-b border-slate-200">
+                    <div className="w-14 text-center text-xs font-semibold text-gray-900 uppercase tracking-wide">
                       RA
                     </div>
-                    <div className="w-58 pl-6 flex items-center gap-1 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-56 flex items-center gap-1 text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       Nome
                     </div>
-                    <div className="w-50 text-xs text-start font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-58 text-xs text-start font-semibold text-gray-600 uppercase tracking-wide">
                       Email
                     </div>
-                    <div className="w-24 text-xs text-center font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-20 text-xs text-center font-semibold text-gray-600 uppercase tracking-wide">
                       nota Mat
                     </div>
-                    <div className="w-24 text-xs text-center font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-20 text-xs text-center font-semibold text-gray-600 uppercase tracking-wide">
                       nota Port
                     </div>
-                    <div className="w-22 flex items-center pl-2 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-18 text-xs text-center font-semibold text-gray-600 uppercase tracking-wide">
                       Status
                     </div>
-                    <div className="w-28 text-right mr-7 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-22 text-center text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       Data Prova
                     </div>
-                    <div className="w-20 text-end mr-5 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-28 text-center text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       Curso
                     </div>
-                    <div className="w-24 text-end text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    <div className="w-24 text-center text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       % de Curso
                     </div>
                   </div>
@@ -297,10 +297,10 @@ export default function TablePorcent75() {
 
                       return (
                         <div key={aluno.id} className="flex flex-col">
-                          <div className={`flex items-center gap-5 px-5 py-1 h-16 ${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}`}>
+                          <div className={`flex items-center gap-2 px-5 py-1 h-16 ${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}`}>
                             
                             {/* RA */}
-                            <div className="w-9 text-sm text-start font-medium text-[var(--text-dark)]">
+                            <div className="w-14 text-sm text-start font-medium text-[var(--text-dark)]">
                               {emEdicao ? (
                                 <input
                                   type="text"
@@ -315,7 +315,7 @@ export default function TablePorcent75() {
                             </div>
 
                             {/* Nome */}
-                            <div className="w-48 text-sm text-start font-medium text-[var(--text-dark)]">
+                            <div className="w-56 text-sm text-start font-medium text-[var(--text-dark)]">
                               {emEdicao ? (
                                 <input
                                   type="text"
@@ -329,7 +329,7 @@ export default function TablePorcent75() {
                             </div>
 
                             {/* Email */}
-                            <div className="w-50 text-sm text-start text-[var(--text-dark)]">
+                            <div className="w-58 text-sm text-start text-[var(--text-dark)]">
                               {emEdicao ? (
                                 <input
                                   type="email"
@@ -360,11 +360,11 @@ export default function TablePorcent75() {
                             </div>
                             
                             {/* Data Prova */}
-                            <div className="w-22 text-end text-sm text-[var(--text-dark)]">
+                            <div className="w-22 text-center text-sm text-[var(--text-dark)]">
                               {aluno.anoRealizacaoProva || '—'}
                             </div>
-                            <div className="w-28 text-right text-sm text-[var(--text-dark)]">{aluno.curso}</div>
-                            <div className="w-24 text-right text-sm text-[var(--text-dark)]">{aluno.percentualCurso}%</div>
+                            <div className="w-28 text-center text-sm text-[var(--text-dark)]">{aluno.curso}</div>
+                            <div className="w-24 text-center text-sm text-[var(--text-dark)]">{aluno.percentualCurso}%</div>
 
                         </div>                          
                           
