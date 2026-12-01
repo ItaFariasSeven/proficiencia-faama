@@ -15,9 +15,13 @@ import os
 from decouple import config
 from pathlib import Path
 
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+TOTVS_API_USER = config("TOTVS_API_USER", default=None)
+TOTVS_API_PASSWORD = config("TOTVS_API_PASSWORD", default=None)
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/

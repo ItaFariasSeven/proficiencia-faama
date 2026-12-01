@@ -11,8 +11,6 @@ from .services import parsear_planilha_preview, salvar_importacao_confirmada
 from django.db.models import Q
 
 
-# Create your views here.
-
 class ImportacaoPlanilhaViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Somente leitura — histórico de importações feitas.
@@ -35,7 +33,6 @@ class HistoricoProvaViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter]
     search_fields = ["aluno__nome", "aluno__email", "aluno__ra"]
 
-
     def get_queryset(self):
         qs = super().get_queryset()
         disciplina = self.request.query_params.get("disciplina")
@@ -57,7 +54,6 @@ class HistoricoProvaViewSet(viewsets.ModelViewSet):
 
         if status_param:
             sp = status_param.lower()
-            # Regra de corte: até 2025.2 = 6.0 | a partir de 2026.1 = 7.0
             if sp == "aprovado":
                 qs = qs.filter(
                     Q(semestre_prova__lte="2025.2", nota__gte=6) |
@@ -69,18 +65,20 @@ class HistoricoProvaViewSet(viewsets.ModelViewSet):
                     Q(semestre_prova__gte="2026.1", nota__lt=7)
                 )
 
-        return qs   
+        return qs
+
 
 @api_view(['GET'])
 def listar_periodos(request):
-    # Usamos o HistoricoProva, que já está importado lá no topo e não vai dar erro
-    # Isso vai listar os semestres exatos de quem fez a prova
+    """
+    Lista os semestres distintos que possuem provas registradas.
+    """
     periodos = HistoricoProva.objects.exclude(
         semestre_prova__isnull=True
     ).exclude(
         semestre_prova=""
     ).values_list('semestre_prova', flat=True).distinct().order_by('-semestre_prova')
-    
+
     return Response(periodos)
 
 
@@ -104,6 +102,7 @@ def upload_planilha_preview(request):
         'preview': [
             {
                 'acao': p['acao'],
+                'motivo': p.get('motivo'),
                 'aluno_existente': {
                     'id': p['aluno_existente'].id,
                     'nome': p['aluno_existente'].nome,

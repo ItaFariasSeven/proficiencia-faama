@@ -3,6 +3,9 @@ from django.db import models
 from alunos.models import Aluno
 from cursos.models import Curso
 from proficiencia.models import ImportacaoPlanilha
+from django.dispatch import receiver
+from django.db.models.signals import post_save
+
 
 # Create your models here.
 class MatriculaSemestre(models.Model):
@@ -38,6 +41,10 @@ class MatriculaSemestre(models.Model):
             )
         ]
 
+    def save(self, *args, **kwargs):
+        self.percentual_curso = self.calcular_percentual()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.aluno.nome} - {self.semestre_referencia} - {self.get_turno_display()}"
 
@@ -45,3 +52,8 @@ class MatriculaSemestre(models.Model):
         if self.curso and self.curso.duracao_periodos:
             return round((self.periodo_no_semestre / self.curso.duracao_periodos) * 100, 2)
         return None
+
+@receiver(post_save, sender=Curso)
+def recalcular_percentuais_ao_mudar_curso(sender, instance, **kwargs):
+    for matricula in MatriculaSemestre.objects.filter(curso=instance):
+        matricula.save()
